@@ -160,11 +160,20 @@ cmd_init() {
     cp "$template_dir/snapshot.sh" "$LATHE_DIR/snapshot.sh"
     chmod +x "$LATHE_DIR/snapshot.sh"
 
+    # shellcheck source=engine/spinner.sh
+    source "$LATHE_HOME/engine/spinner.sh"
+
     # Generate agent.md and skills via AI
-    echo "  Analyzing project and generating agent ..."
+    if [[ "$interactive" == "true" ]]; then
+        echo "  Analyzing project and generating agent ..."
+    else
+        spinner_start "Analyzing project and generating agent (may take a couple of minutes) ..."
+    fi
 
     local gen_exit=0
     generate_agent "$tool" "$project_type" "$interactive" || gen_exit=$?
+
+    [[ "$interactive" != "true" ]] && spinner_stop
 
     if [[ "$gen_exit" -ne 0 ]]; then
         echo ""
